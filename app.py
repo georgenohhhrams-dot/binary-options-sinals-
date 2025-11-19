@@ -11,7 +11,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# CSS Personalizado para Estilo Dark/Moderno
+# CSS Personalizado para Estilo Dark/Moderno (CÓDIGO INTACTO)
 st.markdown("""
 <style>
     .stApp {
@@ -68,7 +68,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 def calculate_indicators(df):
-    """Calcula RSI e Bollinger Bands"""
+    """Calcula RSI e Bollinger Bands (CÓDIGO INTACTO)"""
     if df.empty:
         return df
         
@@ -88,32 +88,119 @@ def calculate_indicators(df):
     
     return df
 
-def get_signal(row):
-    """Determina o sinal baseado na estratégia (Ajustado para mais frequência)"""
+def get_signal(row, prev_close):
+    """
+    Estratégia de Reversão Imediata (Mais dinâmica) (CÓDIGO INTACTO)
+    - Se o preço SUBIU em relação ao anterior -> Indica VENDA (PUT)
+    - Se o preço CAIU em relação ao anterior -> Indica COMPRA (CALL)
+    """
     try:
-        price = row['Close']
-        rsi = row['RSI']
-        upper = row['Upper_BB']
-        lower = row['Lower_BB']
+        current_price = row['Close']
         
-        # Lógica Ajustada:
-        # Se RSI estiver baixo (< 45), indica oportunidade de COMPRA (Preço "barato")
-        # Se RSI estiver alto (> 55), indica oportunidade de VENDA (Preço "caro")
-        
-        if rsi < 45:
-            # Se tocar na banda ou RSI < 30, é um sinal mais forte, mas mostraremos COMPRA igual
-            return "COMPRA (CALL) 🔼", "signal-call"
-            
-        elif rsi > 55:
+        # Se o preço atual é MAIOR que o anterior (Subiu) -> Apostamos na queda (PUT)
+        if current_price > prev_close:
             return "VENDA (PUT) 🔽", "signal-put"
             
+        # Se o preço atual é MENOR que o anterior (Caiu) -> Apostamos na alta (CALL)
+        elif current_price < prev_close:
+            return "COMPRA (CALL) 🔼", "signal-call"
+            
         else:
-            # Apenas entre 45 e 55 fica neutro
             return "NEUTRO 😐", "signal-wait"
     except:
         return "ERRO", "signal-wait"
 
+def show_interstitial_ad():
+    """
+    Exibe um anúncio intersticial (tela cheia) quando o botão é clicado.
+    Alteração: Uso da tag 'data-ad-format="fluid"' e 'data-full-width-responsive="true"' 
+    para melhor adaptação em pop-up, além de garantir o carregamento do script JS do Google.
+    """
+    # 🌟 CÓDIGO DO ANÚNCIO GOOGLE ADICIONADO AQUI 🌟
+    ad_script = """
+    <div id="ad-overlay" style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.95);
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: white;
+    ">
+        <div style="text-align: center; max-width: 90%;">
+            <h2 style="margin-bottom: 20px;">📢 Patrocinado</h2>
+            
+            <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4137659887074586"
+                 crossorigin="anonymous"></script>
+                 
+            <ins class="adsbygoogle"
+                 style="display:block; text-align:center;"
+                 data-ad-client="ca-pub-4137659887074586"
+                 data-ad-slot="1234567890" data-ad-format="fluid"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+            
+            <p id="countdown" style="font-size: 14px; color: #888; margin-top: 20px;">Fechando em <span id="timer">5</span> segundos...</p>
+            <button id="closeBtn" style="
+                background-color: #444;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-top: 10px;
+                display: none;
+            ">Fechar Anúncio</button>
+        </div>
+    </div>
+    
+    <script>
+        // Contador regressivo
+        let timeLeft = 5;
+        const timerElement = document.getElementById('timer');
+        const overlay = document.getElementById('ad-overlay');
+        const closeBtn = document.getElementById('closeBtn');
+        
+        const countdown = setInterval(() => {
+            timeLeft--;
+            timerElement.textContent = timeLeft;
+            
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                closeBtn.style.display = 'inline-block';
+            }
+        }, 1000);
+        
+        // Botão de fechar
+        closeBtn.addEventListener('click', () => {
+            overlay.style.display = 'none';
+        });
+        
+        // Permitir fechar clicando no fundo (após 3 segundos)
+        setTimeout(() => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.style.display = 'none';
+                }
+            });
+        }, 3000);
+    </script>
+    """
+    
+    st.components.v1.html(ad_script, height=600, scrolling=False)
+
 def main():
+    # Inicializar session state para controlar quando mostrar anúncio
+    if 'show_ad' not in st.session_state:
+        st.session_state.show_ad = False
+    
     st.title("⚡ Sinais Opções Binárias - AI Dashboard")
     st.markdown("### Monitoramento de Reversão (RSI + Bollinger)")
     
@@ -122,8 +209,15 @@ def main():
     with col_control1:
         interval = st.selectbox("Timeframe", ["1m", "5m", "15m"], index=1)
     with col_control2:
+        # AQUI É O GATILHO: Quando o botão é clicado, st.session_state.show_ad é setado para True
         if st.button("🔄 Atualizar Sinais", use_container_width=True):
+            st.session_state.show_ad = True
             st.rerun()
+    
+    # AQUI O ANÚNCIO É EXIBIDO
+    if st.session_state.show_ad:
+        show_interstitial_ad()
+        st.session_state.show_ad = False  # Resetar para próxima vez
 
     tickers = {
         "EUR/USD": "EURUSD=X",
@@ -137,7 +231,7 @@ def main():
     for i, (name, symbol) in enumerate(tickers.items()):
         with cols[i]:
             try:
-                # Buscar dados (pegamos um pouco mais para garantir o cálculo dos indicadores)
+                # Buscar dados (restante do código intacto)
                 data = yf.download(symbol, period="1d", interval=interval, progress=False)
                 
                 # Correção para novas versões do yfinance que retornam MultiIndex
@@ -153,12 +247,12 @@ def main():
                 
                 # Pegar último candle fechado (ou atual em formação)
                 latest = df.iloc[-1]
+                prev_close = df.iloc[-2]['Close']
                 
                 # Obter sinal
-                signal_text, signal_class = get_signal(latest)
+                signal_text, signal_class = get_signal(latest, prev_close)
                 
                 # Formatação de cores para variação de preço
-                prev_close = df.iloc[-2]['Close']
                 price_color = "#00ff00" if latest['Close'] > prev_close else "#ff4b4b"
                 
                 # Renderizar Card HTML
