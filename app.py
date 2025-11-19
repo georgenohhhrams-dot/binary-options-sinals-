@@ -89,24 +89,27 @@ def calculate_indicators(df):
     return df
 
 def get_signal(row):
-    """Determina o sinal baseado na estratégia"""
+    """Determina o sinal baseado na estratégia (Ajustado para mais frequência)"""
     try:
         price = row['Close']
         rsi = row['RSI']
         upper = row['Upper_BB']
         lower = row['Lower_BB']
         
-        # Lógica de Reversão
-        # CALL: Preço toca banda inferior E RSI < 30 (Sobrevendido)
-        if price <= lower and rsi < 30:
-            return "CALL", "signal-call"
+        # Lógica Ajustada:
+        # Se RSI estiver baixo (< 45), indica oportunidade de COMPRA (Preço "barato")
+        # Se RSI estiver alto (> 55), indica oportunidade de VENDA (Preço "caro")
+        
+        if rsi < 45:
+            # Se tocar na banda ou RSI < 30, é um sinal mais forte, mas mostraremos COMPRA igual
+            return "COMPRA (CALL) 🔼", "signal-call"
             
-        # PUT: Preço toca banda superior E RSI > 70 (Sobrecomprado)
-        elif price >= upper and rsi > 70:
-            return "PUT", "signal-put"
+        elif rsi > 55:
+            return "VENDA (PUT) 🔽", "signal-put"
             
         else:
-            return "AGUARDANDO...", "signal-wait"
+            # Apenas entre 45 e 55 fica neutro
+            return "NEUTRO 😐", "signal-wait"
     except:
         return "ERRO", "signal-wait"
 
