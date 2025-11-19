@@ -11,7 +11,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# CSS Personalizado para Estilo Dark/Moderno (CÓDIGO INTACTO)
+# CSS Personalizado para Estilo Dark/Moderno
 st.markdown("""
 <style>
     .stApp {
@@ -68,7 +68,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 def calculate_indicators(df):
-    """Calcula RSI e Bollinger Bands (CÓDIGO INTACTO)"""
+    """Calcula RSI e Bollinger Bands"""
     if df.empty:
         return df
         
@@ -90,7 +90,7 @@ def calculate_indicators(df):
 
 def get_signal(row, prev_close):
     """
-    Estratégia de Reversão Imediata (Mais dinâmica) (CÓDIGO INTACTO)
+    Estratégia de Reversão Imediata (Mais dinâmica)
     - Se o preço SUBIU em relação ao anterior -> Indica VENDA (PUT)
     - Se o preço CAIU em relação ao anterior -> Indica COMPRA (CALL)
     """
@@ -113,10 +113,8 @@ def get_signal(row, prev_close):
 def show_interstitial_ad():
     """
     Exibe um anúncio intersticial (tela cheia) quando o botão é clicado.
-    Alteração: Uso da tag 'data-ad-format="fluid"' e 'data-full-width-responsive="true"' 
-    para melhor adaptação em pop-up, além de garantir o carregamento do script JS do Google.
+    Cole o código do seu anúncio dentro da variável 'ad_script'.
     """
-    # 🌟 CÓDIGO DO ANÚNCIO GOOGLE ADICIONADO AQUI 🌟
     ad_script = """
     <div id="ad-overlay" style="
         position: fixed;
@@ -133,15 +131,17 @@ def show_interstitial_ad():
         color: white;
     ">
         <div style="text-align: center; max-width: 90%;">
-            <h2 style="margin-bottom: 20px;">📢 Patrocinado</h2>
+            <h2 style="margin-bottom: 20px;">📢 Anúncio</h2>
             
+            <!-- Google AdSense -->
             <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4137659887074586"
                  crossorigin="anonymous"></script>
-                 
+            <!-- money money -->
             <ins class="adsbygoogle"
-                 style="display:block; text-align:center;"
+                 style="display:block"
                  data-ad-client="ca-pub-4137659887074586"
-                 data-ad-slot="1234567890" data-ad-format="fluid"
+                 data-ad-slot="6267406359"
+                 data-ad-format="auto"
                  data-full-width-responsive="true"></ins>
             <script>
                  (adsbygoogle = window.adsbygoogle || []).push({});
@@ -209,12 +209,11 @@ def main():
     with col_control1:
         interval = st.selectbox("Timeframe", ["1m", "5m", "15m"], index=1)
     with col_control2:
-        # AQUI É O GATILHO: Quando o botão é clicado, st.session_state.show_ad é setado para True
         if st.button("🔄 Atualizar Sinais", use_container_width=True):
             st.session_state.show_ad = True
             st.rerun()
     
-    # AQUI O ANÚNCIO É EXIBIDO
+    # Mostrar anúncio se o botão foi clicado
     if st.session_state.show_ad:
         show_interstitial_ad()
         st.session_state.show_ad = False  # Resetar para próxima vez
@@ -231,7 +230,7 @@ def main():
     for i, (name, symbol) in enumerate(tickers.items()):
         with cols[i]:
             try:
-                # Buscar dados (restante do código intacto)
+                # Buscar dados (pegamos um pouco mais para garantir o cálculo dos indicadores)
                 data = yf.download(symbol, period="1d", interval=interval, progress=False)
                 
                 # Correção para novas versões do yfinance que retornam MultiIndex
@@ -280,3 +279,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
